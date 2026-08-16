@@ -109,8 +109,9 @@ func (svc *AlertService) ReportAlertBatch(reqs []ReportAlertRequest) ([]domain.A
 	for _, r := range sorted {
 		a, _, err := svc.ReportAlert(r)
 		if err != nil {
-			// Keep replaying the rest of the batch.
-			continue
+			// Report the failure so the terminal keeps its local queue instead
+			// of treating a partial replay as a success.
+			return results, err
 		}
 		results = append(results, a)
 	}
